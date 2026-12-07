@@ -1,0 +1,5 @@
+pyserial>=3.5
+# Necessarias apenas para funcoes com "condicao" (reconhecimento de imagem):
+opencv-python
+mss
+numpy

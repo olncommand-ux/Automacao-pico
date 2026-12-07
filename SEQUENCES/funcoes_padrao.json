@@ -1,0 +1,522 @@
+{
+  "versao": 20,
+  "combate": {
+    "regiao": {
+      "left": 886,
+      "top": 24,
+      "width": 300,
+      "height": 72
+    },
+    "alvos": [
+      "undead",
+      "spirits"
+    ],
+    "pasta_alvos": "alvos",
+    "imagem_morto": "alvo/caveira",
+    "confianca": 0.6,
+    "nao_atacar": [],
+    "tecla_cancelar": "",
+    "modo_alvo": "qualquer",
+    "regiao_hp": {
+      "left": 952,
+      "top": 99,
+      "width": 322,
+      "height": 15
+    },
+    "imagem_morto_antiga": "dead",
+    "morte_minimo_sinais": 2
+  },
+  "funcoes": [
+    {
+      "id": "next_target",
+      "nome": "Next Target",
+      "tipo": "next_target",
+      "tecla": "F2",
+      "intervalo_s": 2,
+      "tentativas_sem_alvo": 5,
+      "tecla_sem_alvo": "F5",
+      "espera_sem_alvo_s": 1,
+      "desistir_apos_s": 0,
+      "hp_parado": {
+        "apos_s": 0,
+        "cheio_pct": 98
+      },
+      "tela": "qualquer"
+    },
+    {
+      "id": "assist",
+      "nome": "Assist",
+      "tipo": "assist",
+      "tela": "qualquer",
+      "tecla": "F12",
+      "intervalo_s": 1,
+      "confirmar_s": 0.8,
+      "hp_parado_s": 3,
+      "limite_s": 0,
+      "clicar_membro": "YourBro",
+      "clicar_apos_s": 3,
+      "clicar_botao": "RIGHT"
+    },
+    {
+      "id": "atacar",
+      "nome": "Atacar",
+      "tipo": "atacar",
+      "tecla": "F1",
+      "tela": "qualquer",
+      "teclas": [
+        {
+          "tecla": "F1",
+          "a_cada_s": 1,
+          "ativa": true
+        }
+      ]
+    },
+    {
+      "id": "spoil",
+      "nome": "SPOIL",
+      "tipo": "spoil",
+      "tela": "qualquer",
+      "tecla": "F3",
+      "espera_s": 1.0,
+      "tentativas": 2,
+      "limite_s": 15,
+      "imagem_sucesso": "spoil_sucesso",
+      "regiao_mensagem": {
+        "left": 2,
+        "top": 678,
+        "width": 360,
+        "height": 300
+      },
+      "confianca": 0.75,
+      "todos_os_alvos": false,
+      "alvos": [],
+      "pasta_alvos": "spoil",
+      "tecla_sweep": "",
+      "vezes_sweep": 1,
+      "intervalo_sweep_s": 0.3,
+      "limite_sweep_s": 5
+    },
+    {
+      "id": "debuff",
+      "nome": "DEBUFF",
+      "tipo": "debuff",
+      "tela": "qualquer",
+      "espera_entre_s": 0.3,
+      "limite_s": 8,
+      "regras": [],
+      "regiao_mensagem": {
+        "left": 2,
+        "top": 678,
+        "width": 360,
+        "height": 300
+      }
+    },
+    {
+      "id": "autoloot",
+      "nome": "Auto Loot",
+      "tipo": "autoloot",
+      "tela": "qualquer",
+      "tecla": "F4",
+      "vezes": 4,
+      "intervalo_s": 0.3,
+      "espera_depois_s": 0,
+      "limite_s": 5
+    },
+    {
+      "id": "bufar",
+      "nome": "Bufar",
+      "tipo": "regras",
+      "checar_a_cada_s": 2,
+      "espera_entre_s": 2,
+      "regras": [
+        {
+          "nome": "hawk",
+          "imagem": "hawk",
+          "regiao": {
+            "left": 1324,
+            "top": 51,
+            "width": 421,
+            "height": 132
+          },
+          "confianca": 0.7,
+          "quando": "ausente",
+          "tecla": "KEYPAD_ONE",
+          "espera_s": 2,
+          "ativa": true,
+          "tela": "qualquer",
+          "clicar": null,
+          "confirmar_min": 0,
+          "confirmar_guardado": 0.9
+        }
+      ],
+      "tela": "qualquer",
+      "comparar_entre_regras": true,
+      "leituras_antes_de_agir": 2,
+      "diagnostico": false,
+      "pausar_outras_s": 1.5,
+      "songs": {
+        "ativo": false,
+        "nome": "SONG",
+        "regiao": {
+          "left": 1359,
+          "top": 51,
+          "width": 360,
+          "height": 95
+        },
+        "confianca": 0.75,
+        "diferenca_maxima": 40,
+        "minimo_faltando": 1,
+        "leituras": 2,
+        "intervalo_s": 1.6,
+        "duracao_s": 294,
+        "contador_s": 60,
+        "minimo_entre_blocos_s": 30,
+        "lancar_todos": true,
+        "tentativas": 3,
+        "espera_tentativa_s": 2,
+        "lista": [
+          {
+            "nome": "VITA",
+            "imagem": "songs/vita",
+            "tecla": "F6",
+            "ativa": true
+          },
+          {
+            "nome": "EARTH",
+            "imagem": "songs/earth",
+            "tecla": "F7",
+            "ativa": true
+          },
+          {
+            "nome": "FURY",
+            "imagem": "songs/fury",
+            "tecla": "F8",
+            "ativa": true
+          },
+          {
+            "nome": "FIRE",
+            "imagem": "songs/fire",
+            "tecla": "F9",
+            "ativa": true
+          },
+          {
+            "nome": "WARRIOR",
+            "imagem": "songs/warrior",
+            "tecla": "F10",
+            "ativa": true
+          },
+          {
+            "nome": "VAMPIRE",
+            "imagem": "songs/vampire",
+            "tecla": "F11",
+            "ativa": true
+          }
+        ]
+      },
+      "um_buff_por_vez": true,
+      "assist_depois_do_buff": true,
+      "bloco_ol": {
+        "ativo": false,
+        "nome": "Buffs OL",
+        "regiao": {
+          "left": 1359,
+          "top": 51,
+          "width": 360,
+          "height": 95
+        },
+        "confianca": 0.75,
+        "diferenca_maxima": 40,
+        "minimo_faltando": 1,
+        "leituras": 2,
+        "intervalo_s": 1.6,
+        "duracao_s": 1200,
+        "contador_s": 60,
+        "minimo_entre_blocos_s": 30,
+        "lancar_todos": true,
+        "tentativas": 3,
+        "espera_tentativa_s": 2,
+        "lista": [
+          {
+            "nome": "olacumen",
+            "imagem": "buffs_ol/olacumen",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olctr",
+            "imagem": "buffs_ol/olctr",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olmdef",
+            "imagem": "buffs_ol/olmdef",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olzerk",
+            "imagem": "buffs_ol/olzerk",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olaccuracy",
+            "imagem": "buffs_ol/olaccuracy",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olcondition",
+            "imagem": "buffs_ol/olcondition",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olgshield",
+            "imagem": "buffs_ol/olgshield",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olhaste",
+            "imagem": "buffs_ol/olhaste",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olshield",
+            "imagem": "buffs_ol/olshield",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "olww",
+            "imagem": "buffs_ol/olww",
+            "tecla": "",
+            "ativa": false
+          },
+          {
+            "nome": "icone_11_sem_nome",
+            "imagem": "buffs_ol/icone_11_sem_nome",
+            "tecla": "",
+            "ativa": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "recharge",
+      "nome": "Heal/Recharge",
+      "tipo": "cura",
+      "tela": "qualquer",
+      "checar_a_cada_s": 0.3,
+      "tecla_assist": "",
+      "espera_assist_s": 0.3,
+      "botao_clique": "LEFT",
+      "eu": {
+        "ativo": true,
+        "nome": "Eu",
+        "regiao_hp": {
+          "left": 105,
+          "top": 99,
+          "width": 286,
+          "height": 15
+        },
+        "regiao_mp": {
+          "left": 105,
+          "top": 117,
+          "width": 298,
+          "height": 14
+        }
+      },
+      "grupo": {
+        "regiao": {
+          "left": 0,
+          "top": 140,
+          "width": 253,
+          "height": 458
+        },
+        "confianca": 0.7,
+        "desenho": {
+          "hp": {
+            "dx": -7,
+            "dy": 23,
+            "h": 10,
+            "w": 191
+          },
+          "mp": {
+            "dx": -7,
+            "dy": 35,
+            "h": 9,
+            "w": 191
+          }
+        },
+        "membros": [
+          {
+            "nome": "YourBro",
+            "nick": "grupo/YourBro",
+            "ativo": true
+          },
+          {
+            "nome": "VagabundadaMana",
+            "nick": "grupo/VagabundadaMana",
+            "ativo": true
+          },
+          {
+            "nome": "Mymom",
+            "nick": "grupo/Mymom",
+            "ativo": true
+          },
+          {
+            "nome": "YourSuggarDaddy",
+            "nick": "grupo/YourSuggarDaddy",
+            "ativo": true
+          },
+          {
+            "nome": "YourStepDad",
+            "nick": "grupo/YourStepDad",
+            "ativo": true
+          },
+          {
+            "nome": "Pirat3x",
+            "nick": "grupo/Pirat3x",
+            "ativo": true
+          },
+          {
+            "nome": "zyclonB",
+            "nick": "grupo/zyclonB",
+            "ativo": true
+          },
+          {
+            "nome": "het",
+            "nick": "grupo/het",
+            "ativo": true
+          }
+        ]
+      },
+      "regras": [],
+      "regras_por_imagem_antigas": [
+        {
+          "nome": "mp",
+          "imagem": "mp",
+          "regiao": null,
+          "confianca": 0.6,
+          "quando": "presente",
+          "tecla": "SPACE",
+          "espera_s": 1,
+          "ativa": true
+        }
+      ]
+    },
+    {
+      "id": "f7",
+      "nome": "Pressionar teclas",
+      "tipo": "teclas",
+      "duration_ms": 30,
+      "itens": [
+        {
+          "tecla": "F12",
+          "ativa": true,
+          "a_cada_s": 1
+        }
+      ],
+      "tela": "qualquer"
+    },
+    {
+      "id": "alternar",
+      "nome": "Alternar telas",
+      "tipo": "alternar",
+      "etapas": [
+        {
+          "nome": "TELA 1",
+          "tela": 1,
+          "x": 0,
+          "y": 0,
+          "botao": "RIGHT",
+          "tecla": "",
+          "vezes": 2,
+          "pausa_s": 0.3,
+          "tempo_s": 1,
+          "ativa": true
+        },
+        {
+          "nome": "TELA 2",
+          "tela": 2,
+          "x": 0,
+          "y": 0,
+          "botao": "RIGHT",
+          "tecla": "",
+          "vezes": 2,
+          "pausa_s": 0.3,
+          "tempo_s": 1,
+          "ativa": true
+        }
+      ]
+    }
+  ],
+  "controle": {
+    "tecla_start": "END",
+    "tecla_pause": "END",
+    "tecla_painel": "HOME"
+  },
+  "vigia": {
+    "jogo_exe": "lu4.bin",
+    "pausar_sem_foco": true,
+    "repetir_alarme_s": 10,
+    "morte": {
+      "ativo": false,
+      "leituras": 4,
+      "alarme": false,
+      "som": ""
+    },
+    "grupo": {
+      "alarme": false,
+      "som": ""
+    },
+    "dc": {
+      "ativo": true,
+      "imagens": [
+        "dc"
+      ],
+      "regiao": {
+        "left": 721,
+        "top": 362,
+        "width": 440,
+        "height": 409
+      },
+      "confianca": 0.8,
+      "a_cada_s": 2,
+      "alarme": true,
+      "som": ""
+    }
+  },
+  "painel": {
+    "layout": "auto",
+    "mostrar_grupo": true,
+    "mostrar_estatisticas": true,
+    "mostrar_mensagens": true
+  },
+  "calibracao": {
+    "status": [
+      102,
+      78
+    ],
+    "alvo": [
+      1192,
+      24
+    ],
+    "grupo": [
+      2,
+      146
+    ],
+    "buffs": [
+      1336,
+      53
+    ],
+    "chat": [
+      120,
+      973
+    ]
+  }
+}

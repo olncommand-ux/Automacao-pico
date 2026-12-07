@@ -1,0 +1,26 @@
+INSTALAR EM UM PC NOVO (versao 2026.12.06.4)
+=============================================
+
+1. Extraia esta pasta AUTOMACAO_PICO onde quiser (ex.: Area de Trabalho).
+   NAO extraia por cima de uma instalacao que ja funciona: para atualizar use
+   o PC_atualizacao.zip + atualizar.bat. (Mesmo se extrair, sua configuracao
+   nao e apagada: este pacote nao traz o SEQUENCES\funcoes.json.)
+
+2. Placa Pico (uma vez por placa): siga o TUTORIAL_PLACA_NOVA.pdf
+   (copiar o conteudo da pasta PICO para a placa).
+
+3. Programa - escolha UM caminho:
+   a) Sem instalar Python: copie o AutomacaoPico.exe ja gerado no PC principal
+      para dentro desta pasta (ao lado de PC, IMAGENS, SEQUENCES) e abra.
+   b) Com Python 3 instalado (marque "Add python.exe to PATH" no instalador):
+      de dois cliques em gerar_executavel.bat e depois abra o AutomacaoPico.exe.
+
+4. Na primeira abertura a configuracao e criada a partir de
+   SEQUENCES\funcoes_padrao.json (a configuracao do PC principal de 06/12).
+   Confira o titulo: "Automacao Pico v2026.12.06.4".
+
+5. Com o jogo aberto: botao Auto-calibrar (acha as janelas neste PC), depois
+   Perfil > guardar. Em Vigia e alertas: Capturar janela do jogo.
+
+6. Confira o Ajustar de cada funcao (teclas e membros do grupo podem ser
+   diferentes neste PC) e a Galeria de imagens (bordas vermelhas = faltando).
