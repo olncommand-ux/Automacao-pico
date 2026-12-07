@@ -1,0 +1,21 @@
+# ambientes e caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+build_tmp/
+*.spec
+# logs e arquivos locais
+*.log
+LOGS/
+BACKUPS/
+AutomacaoPico.exe
+PC_atualizacao*.zip
+IMAGENS/_sem_uso/
+SEQUENCES/*.bak
+SEQUENCES/funcoes_importando.json
+# script local de publicacao (nao faz parte do projeto)
+publicar.bat

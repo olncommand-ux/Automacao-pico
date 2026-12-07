@@ -1,5 +1,137 @@
 # AUTOMACAO_PICO
 
+Automação para o jogo Lineage 2 (servidor LU4): um programa Python no Windows lê a tela (reconhecimento de imagem com OpenCV) e envia comandos por USB serial a uma Raspberry Pi Pico RP2040, que gera teclado e mouse reais (USB HID).
+
+> Versão publicada: **2026.12.06.6** (`PC/versao.py`). O código está publicado **no estado atual, sem correções**.
+
+## 1. Requisitos
+- **Windows 10/11** (usa `ctypes.windll`, `winsound`, foco de janelas pela API do Windows e DWM). Partes de leitura de imagem rodam em Linux, mas o programa é feito para Windows.
+- **Python 3** (o `gerar_executavel.bat` usa o `python` do PATH; testado em simulação com Python 3.12 e 3.13). Precisa do **Tkinter** (vem com o instalador oficial do Python).
+- Tela **1920x1080, escala 100%**.
+- Placa **Raspberry Pi Pico (RP2040)** com **CircuitPython**.
+
+## 2. Dependências
+`PC/requirements.txt`:
+```
+pyserial>=3.5
+opencv-python
+mss
+numpy
+```
+Bibliotecas padrão usadas: `tkinter`, `ctypes`, `winsound`, `threading`, `queue`, `json`, `logging`, `zipfile`, `unicodedata`, `subprocess`.
+Para gerar o exe: `pyinstaller` (instalado pelo `gerar_executavel.bat`).
+Na placa (CircuitPython): `usb_hid`, `usb_cdc` e a biblioteca `adafruit_hid` (cópia em `PICO/lib/adafruit_hid`).
+
+`pip freeze` do ambiente de simulação onde os testes rodaram (Linux, não é o PC do jogo):
+```
+numpy==2.5.3
+opencv-python==5.0.0.93
+pillow==12.3.0      (só para gerar o ícone; o programa não usa)
+pyserial==3.5
+```
+`mss` não estava instalado nesse ambiente (os testes simulam a captura de tela).
+
+## 3. Como executar
+Pelo código (na pasta raiz do projeto):
+```
+pip install -r PC/requirements.txt
+python PC/main.py
+```
+Pelo executável: `gerar_executavel.bat` gera `AutomacaoPico.exe` na raiz (PyInstaller, `--onefile`, ícone `PC/icone.ico`); depois `AutomacaoPico.exe`. Autoteste do exe: `AutomacaoPico.exe --teste`.
+Placa: copiar o conteúdo de `PICO/` para a unidade `CIRCUITPY` (passo a passo em `TUTORIAL_PLACA_NOVA.pdf`).
+
+## 4. Estrutura (um módulo por linha)
+**PC/** (programa no Windows)
+- `main.py` – ponto de entrada; painel Tk (botão ON/OFF por função, START/PAUSE, cartões de grupo, vigia, estatísticas, mensagens), teclas globais (END, HOME, Scroll Lock), fila de eventos para a thread do Tk.
+- `config.py` – caminhos (BASE, IMAGENS, SEQUENCES, LOGS), constantes (timeouts, captura compartilhada, cache do alvo), log com rotação, criação de pastas e do `funcoes.json` na 1ª vez.
+- `controller.py` – API de alto nível do Pico em pixels (tecla, clique, mouse absoluto), trava, `rodando`, prioridades entre funções, heartbeat.
+- `serial_manager.py` – detecção da porta do Pico (VID), handshake, envio JSON com confirmação, timeout e reconexão (thread `serial`).
+- `vision.py` – captura de tela (mss, com captura compartilhada/cache), template matching, barras de HP/MP, OCR, nicks do grupo (com posição guardada e desempate), `localizar` de imagens.
+- `barras.py` – leitura de barras pela cor, máscara de letras, localização de nicks.
+- `numeros.py` / `ocr_modelos.py` – OCR do texto "atual / máximo" das barras (modelos dos dígitos do jogo).
+- `calibrar.py` – âncoras das janelas do jogo, Auto-calibrar e cálculo das regiões a partir das âncoras.
+- `vigia.py` – thread que vigia foco do jogo, morte, desconexão, janelas arrastadas, status sumido, HP do grupo.
+- `alarme.py` – alarme sonoro que repete até OK.
+- `estatisticas.py` – contadores da sessão.
+- `perfis.py` – regiões por computador (`SEQUENCES/perfis.json`).
+- `personagens.py` – perfil de configuração por personagem (nick em cima do HP/MP).
+- `configpack.py` – exportar/importar configuração (zip).
+- `galeria.py` – inventário das imagens (em uso, sem uso, faltando), mover e padronizar nomes.
+- `miniaturas.py` – miniaturas das imagens nos Ajustar, ampliar, escolher imagem.
+- `tema.py` – tema marrom/bronze de todas as janelas, ícone, barra de título (DWM).
+- `ferramentas.py` – janelas de ferramenta: mostrar regiões, auto-calibrar, checagem geral, perfil, diagnóstico, medir confiança, galeria, personagem, exportar/importar.
+- `editor.py` – janela "Ajustar" de cada função; `editor_cura.py`, `editor_songs.py`, `editor_spoil.py`, `editor_vigia.py` – partes específicas.
+- `teclas_vk.py` – nomes de tecla → códigos virtuais do Windows (teclas globais).
+- `atualizar.py` – aplica o `PC_atualizacao*.zip` com backup (chamado pelo `atualizar.bat`).
+- `versao.py` – versão e aviso de exe desatualizado.
+- `diagnostico.py`, `liberar_gravacao.py`, `testar_buffs.py` – utilitários avulsos (porta do Pico, unidade CIRCUITPY, teste de buffs em capturas).
+- `functions.py`, `funcoes/recharge.py`, `funcoes/simples.py` – compatibilidade com versões antigas.
+
+**PC/funcoes/** (uma função de automação por arquivo)
+- `__init__.py` – cria as funções a partir do `funcoes.json` (numeração pela ordem).
+- `base.py` – classe `Funcao`: thread própria, ON/OFF, prioridades.
+- `alvo.py` – `EstadoAlvo`: estado compartilhado do alvo (procurando/atacando, morte, troca de mob, aliados, não atacar).
+- `next_target.py`, `assist.py`, `aoe.py`, `atacar.py`, `spoil.py`, `debuff.py`, `autoloot.py` – funções de alvo e ataque.
+- `regras.py` – motor de regras por imagem; `bufar.py` (buffs) e `bloco.py` (blocos SONG / Buffs OL).
+- `cura.py` – Heal/Recharge do grupo.
+- `teclas.py` – Pressionar teclas em loop; `alternar.py` – alternar janelas do jogo.
+- `definicoes.py` – leitura, validação, migrações (versão 21) e gravação do `funcoes.json`.
+
+**PICO/** (firmware CircuitPython)
+- `boot.py` – habilita `usb_cdc` (console + dados) e HID: teclado + mouse absoluto (report id 11, X/Y 0–32767).
+- `code.py` – laço principal não bloqueante: lê JSON pela serial de dados e executa.
+- `command_parser.py` – valida e interpreta os comandos JSON.
+- `hid_controller.py` – teclado e mouse HID.
+- `lib/adafruit_hid/` – biblioteca Adafruit HID (código-fonte).
+
+**Outros**
+- `SEQUENCES/funcoes.json` – configuração padrão das funções; `exemplo_funcoes.json`; `perfis.json` (regiões por PC).
+- `IMAGENS/` – imagens de reconhecimento (âncoras, songs, buffs, grupo, alvo, spoil, debuff, dc).
+- `atualizar.bat`, `voltar_backup.bat`, `gerar_executavel.bat` – scripts do Windows.
+
+## 5. Hardware
+- Placa: **Raspberry Pi Pico (RP2040)** com CircuitPython; detectada pelo VID USB `0x239A` (Adafruit/CircuitPython) ou `0x2E8A` (Raspberry Pi) – `config.PICO_VIDS`.
+- Porta serial: **detectada automaticamente** (a porta de dados `usb_cdc` do Pico, COMx no Windows); não há porta fixa.
+- Baudrate: **115200** (`serial_manager.py`: `serial.Serial(port, 115200, timeout=0.2, write_timeout=1)`); confirmação de comando em até `ACK_TIMEOUT_S = 2.0` s.
+- Mouse: absoluto (0–32767), convertido dos pixels da tela no `controller.py`.
+- Tela esperada: **1920x1080, escala 100%** (as âncoras, regiões e modelos de OCR foram feitos nessa resolução).
+
+## 6. Arquitetura
+- **Ponto de entrada:** `PC/main.py` → `main()` (com `--teste` roda só o `autoteste()`) → prioridade baixa do processo, `config.garantir_estrutura()`, `config.setup_logging()`, `usar_pixels_reais()` (DPI), `tk.Tk()` e `Painel(root)` → `root.mainloop()`. O `Painel.__init__` aplica o tema e cria `Controller`, `Visao`, `Vigia` e as funções (`criar_funcoes`).
+- **Threads:**
+  - Tk (principal) – painel e janelas; recebe eventos pela fila `Painel.fila` (`queue.Queue`), processada com `after`.
+  - `serial` (`serial_manager.py`) – conexão com o Pico, envio e respostas.
+  - `heartbeat` (`controller.py`) – mantém a conexão viva.
+  - `fn-<id>` (`funcoes/base.py`) – uma thread por função de automação (Next Target, Assist, AOE, Atacar, SPOIL, DEBUFF, Auto Loot, Bufar, Heal/Recharge, Pressionar teclas, Alternar telas).
+  - `vigia` (`vigia.py`) – foco, morte, desconexão, janelas, HP do grupo.
+  - `teclas-start` e `atalho` (`main.py`) – teclas globais (END = START/PAUSE, HOME = painel, Scroll Lock = diagnóstico); o PARAR TUDO é o Pause/Break.
+  - `alarme` (`alarme.py`) – repetição do som.
+- **Estado compartilhado:**
+  - `Controller` – `rodando`, `trava` (lock), `prioridades`, `assist_funcoes`, `tela_atual`.
+  - `EstadoAlvo` (`funcoes/alvo.py`) – um objeto único para Next Target / Assist / AOE / Atacar / SPOIL / DEBUFF / Auto Loot, com lock e cache de leitura (0,1 s).
+  - `Visao` – cache de capturas por região (80 ms) e quadro completo; posições guardadas dos nicks do grupo.
+  - `Painel.dados` – o `funcoes.json` carregado; as funções recebem pedaços dele.
+- **Comunicação:** funções → `Controller.executar()` → `SerialManager` (fila + confirmação) → Pico (JSON por linha) → HID. Vigia e teclas globais → callback → `Painel.fila` → thread do Tk. Funções coordenam-se por prioridade (`pedir_prioridade`/`soltar_prioridade`: 0 rotina, 1 Bufar/Assist, 2 Heal) e pelo `EstadoAlvo`.
+- **Disco:**
+  - Lê/grava `SEQUENCES/funcoes.json` (com migrações e backup `.bak`), `SEQUENCES/perfis.json`, `SEQUENCES/personagens/*.json`.
+  - Lê `IMAGENS/**` (imagens de reconhecimento); grava capturas novas, nicks de personagens e `IMAGENS/_sem_uso` (Galeria).
+  - Grava `LOGS/automation.log` (rotação 5 × 2 MB), `LOGS/diagnostico/<data_hora>/`, `LOGS/teste_executavel.txt`.
+  - `BACKUPS/` (atualizador e importação).
+
+## 7. Problema atual
+A PREENCHER
+
+## 8. Segredos removidos
+- `README.md` (seção "Manual de uso", linha original 281 do README do projeto): nome de usuário do Windows num caminho absoluto (`C:\Users\<REDACTED>\Downloads\crystal\IMAGENS`).
+- Nenhum token, senha, chave de API, e-mail ou IP privado foi encontrado nos arquivos de texto.
+- Observação (não mascarado, não são caminhos): `PC/perfis.py` (linhas 1 e 8) e `PC/ferramentas.py` (linha 318) usam nomes de computador como exemplo em comentário/texto de ajuda; `TUTORIAL_PLACA_NOVA.pdf` tem o autor nos metadados.
+
+---
+
+# Manual de uso (README original do projeto, sem alterações além do item mascarado)
+
+# AUTOMACAO_PICO
+
 Automação de teclado e mouse por USB HID: o **PC (Windows + Python)** decide o que fazer e o **Raspberry Pi Pico (CircuitPython)** executa. Todas as teclas e o mouse saem pelo Pico; o Windows os recebe como um teclado e um mouse USB.
 
 ## Arquitetura
@@ -278,7 +410,7 @@ Duas funções nunca usam teclado/mouse ao mesmo tempo: uma espera a outra termi
 
 Next Target e Atacar compartilham o estado "procurando / atacando" (bloco `combate` do JSON), mas cada uma tem seu botão: com Atacar em OFF, o Next Target só seleciona o alvo e espera ele morrer; com Next Target em OFF, o Atacar bate em qualquer alvo que você selecionar à mão.
 
-**Imagens**: pasta `C:\Users\jocar\Downloads\crystal\IMAGENS` (definida em `config.py`). Nela ficam `dead.jpeg`, `pet.jpeg`, `mp.jpeg`; os buffs em `IMAGENS\buffs\`; e as imagens de alvo em `IMAGENS\alvos\` (qualquer imagem colocada ali vira alvo) ou listadas em `"alvos"` no JSON.
+**Imagens**: pasta `C:\Users\<REDACTED>\Downloads\crystal\IMAGENS` (definida em `config.py`). Nela ficam `dead.jpeg`, `pet.jpeg`, `mp.jpeg`; os buffs em `IMAGENS\buffs\`; e as imagens de alvo em `IMAGENS\alvos\` (qualquer imagem colocada ali vira alvo) ou listadas em `"alvos"` no JSON.
 
 Campos do bloco `combate`: `regiao`, `alvos`, `pasta_alvos`, `imagem_morto`, `confianca` e `tempo_max_ataque_s` (0 = desligado; se preenchido, desiste do alvo após esse tempo sem ver `dead.jpeg`). Campos de Bufar: `checar_a_cada_s`, `espera_entre_s` (entre uma tecla e outra) e `espera_apos_s` (antes de checar de novo o mesmo buff).
 
